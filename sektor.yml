@@ -1,0 +1,19 @@
+name: Sektör Takip günlük güncelleme
+on:
+  schedule: [{cron: "0 5 * * *"}]   # her gün 05:00 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python scripts/sektor_guncelle.py
+      - run: |
+          git config user.name "sektor-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add sektor.json
+          git diff --cached --quiet || (git commit -m "Sektör akışı güncellendi" && git push)
